@@ -22,6 +22,11 @@
     background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px;
     backdrop-filter: blur(8px); box-shadow: 0 6px 24px rgba(0,0,0,.12); max-height: calc(100vh - 32px); overflow-y: auto; }
   h1 { margin: 0 0 2px; font-size: 17px; letter-spacing: .01em; }
+  .phead { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  #menuToggle { flex: none; font-size: 12.5px; padding: 3px 10px; }
+  .panel.collapsed { width: auto; padding: 6px; border-radius: 999px; overflow: visible; }
+  .panel.collapsed > :not(.phead), .panel.collapsed h1 { display: none; }
+  .panel.collapsed #menuToggle { border-color: transparent; font-size: 13px; padding: 5px 12px; }
   .sub { margin: 0 0 12px; color: var(--dim); font-size: 12.5px; }
   .views { display: flex; flex-wrap: wrap; gap: 6px; }
   button { font: inherit; font-size: 13px; color: var(--text); background: transparent;
@@ -62,14 +67,15 @@
   #loading { position: fixed; inset: 0; display: grid; place-items: center; color: var(--dim); pointer-events: none; }
   @media (max-width: 600px) {
     .panel { top: auto; bottom: 12px; left: 12px; right: 12px; width: auto; padding: 12px 14px; }
+    .panel.collapsed { right: auto; padding: 6px; }
     .hint { display: none; }
   }
 </style>
 </head>
 <body>
 <div id="loading">Loading the flat…</div>
-<div class="panel">
-  <h1>Flat Walkthrough</h1>
+<div class="panel" id="panel">
+  <div class="phead"><h1>Flat Walkthrough</h1><button id="menuToggle" aria-expanded="true" aria-controls="panel" title="Hide or show the menu (M)">Hide</button></div>
   <p class="sub">2 bedrooms · Japandi living room lit by lamps · built from the floor plan and listing photos</p>
   <div class="views" role="group" aria-label="Views">
     <button data-view="overview" aria-pressed="true">Overview</button>
@@ -109,6 +115,23 @@
   "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
 } }
+</script>
+<script>
+// hide / show the menu panel (button or the M key); the choice is remembered on this device
+(() => {
+  const panel = document.getElementById("panel"), btn = document.getElementById("menuToggle");
+  const set = (hidden) => {
+    panel.classList.toggle("collapsed", hidden);
+    btn.textContent = hidden ? "Menu" : "Hide"; btn.setAttribute("aria-expanded", String(!hidden));
+    try { localStorage.setItem("flatMenuHidden", hidden ? "1" : "0"); } catch (e) {}
+  };
+  let start = false; try { start = localStorage.getItem("flatMenuHidden") === "1"; } catch (e) {}
+  set(start);
+  btn.addEventListener("click", () => set(!panel.classList.contains("collapsed")));
+  addEventListener("keydown", (e) => {
+    if ((e.key === "m" || e.key === "M") && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) set(!panel.classList.contains("collapsed"));
+  });
+})();
 </script>
 <script type="module">
 import * as THREE from "three";
